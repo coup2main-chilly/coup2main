@@ -2,8 +2,9 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coup2Main</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coup2Main">
@@ -37,7 +38,7 @@ footer{background:var(--navy);color:#fff;margin-top:30px;padding:22px 0;font-siz
 </style></head><body>
 <header><div class="w"><a class="logo" href="#accueil"><b>C2M</b> Coup2Main</a><nav><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#proximite">Proximité</a><a href="#client">Espace client</a><a href="#jeunes">Espace Jeunes</a><a href="#admin">Admin</a></nav></div></header>
 <main id="app"></main>
-<footer><div class="w"><p><b>Ensemble, on s’entraide !</b></p><a href="#apropos">Qui sommes-nous ?</a><a href="#services">Nos services</a><a href="#contact">Contact</a><a href="#securite">Sécurité</a><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions d’utilisation</a><p>Prototype de démonstration : aucune donnée réelle, aucun paiement.</p></div></footer>
+<footer><div class="w"><button type="button" id="inst">📲 Installer l’application</button><p id="how" role="status"></p><p><b>Ensemble, on s’entraide !</b></p><a href="#apropos">Qui sommes-nous ?</a><a href="#services">Nos services</a><a href="#contact">Contact</a><a href="#securite">Sécurité</a><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions d’utilisation</a><p>Prototype de démonstration : aucune donnée réelle, aucun paiement.</p></div></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 const SERV=[['🛒','Courses et petites livraisons','Quelques courses légères près de chez vous.','Sans alcool, tabac, médicaments ni charges lourdes.'],['🌱','Jardinage léger','Arrosage, ramassage de feuilles, désherbage.','Sans outils motorisés, échelle ni produits chimiques.'],['📦','Petits rangements','Trier et ranger des objets légers.','Sans port de meubles.'],['🏠','Tâches du quotidien','Plier le linge, mettre la table, aider avec un téléphone.','Aucun soin, aucune garde d’enfant, aucun accès à des comptes bancaires.'],['🤝','Services de proximité','Distribuer un mot, tenir compagnie autour d’un jeu.','Toujours avec l’accord du responsable.'],['📱','Aide numérique','Montrer comment utiliser un téléphone ou une tablette.','Sans mots de passe ni comptes bancaires.'],['✏️','Autre demande','Vous ne trouvez pas votre besoin ? Décrivez-le.','Le responsable vérifie qu’il est adapté à un jeune avant de l’accepter.']];
@@ -112,4 +113,11 @@ if(k==='ann')D.ann.unshift(v.t);
 if(k==='hero'){D.hero=v.t;log('Accueil modifié')}
 save();render()});
 render();
+</script><script>
+let dp;const inst=document.getElementById('inst'),how=document.getElementById('how');
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)inst.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+inst.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;return}
+const u=navigator.userAgent;
+how.textContent=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPhone ou iPad : touchez Partager, puis « Sur l’écran d’accueil », puis « Ajouter ».':/Android/.test(u)?'Android : menu ⋮ de Chrome, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».':'Ordinateur : dans Chrome ou Edge, utilisez l’icône d’installation de la barre d’adresse.'};
 </script></body></html>
