@@ -514,8 +514,10 @@ const ACTIONS = {
     }
     if (portail === 'admin') {
       await sb.auth.signOut();
-      chk(await sb.auth.signInWithOtp({ email: fd.email, options: { shouldCreateUser: false } }));
-      vueCode(fd.email);
+      localStorage.setItem('c2m_admin_pending', '1');
+      chk(await sb.auth.signInWithOtp({ email: fd.email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '#admin' } }));
+      toast('Un lien de connexion a été envoyé à votre adresse. Touchez-le sur ce téléphone.');
+      $('#app').innerHTML = '<div class="card verre" style="max-width:420px;margin:auto"><h2>Vérifiez votre e-mail</h2><p>Touchez le lien de connexion reçu à votre adresse. Il ouvre directement l’espace responsable.</p><p><a href="#connexion">← Autres espaces</a></p></div>';
       return;
     }
     route();
@@ -675,6 +677,10 @@ async function route() {
   const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
   prof = data;
   if (!prof) return bloque('Profil introuvable. Demandez au responsable de vérifier votre compte.');
+  if (prof.role === 'admin' && localStorage.getItem('c2m_admin_pending') === '1') {
+    sessionStorage.setItem('c2m_admin_ok', me.id);
+    localStorage.removeItem('c2m_admin_pending');
+  }
   if (prof.role === 'admin' && sessionStorage.getItem('c2m_admin_ok') !== me.id) {
     await sb.auth.signOut();
     return vueConnexion('admin');
