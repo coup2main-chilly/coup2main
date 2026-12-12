@@ -513,11 +513,8 @@ const ACTIONS = {
         : 'Profil introuvable : le compte existe mais son profil n’a pas été créé. Exécutez la correction SQL du responsable.');
     }
     if (portail === 'admin') {
-      await sb.auth.signOut();
-      localStorage.setItem('c2m_admin_pending', '1');
-      chk(await sb.auth.signInWithOtp({ email: fd.email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '#admin' } }));
-      toast('Un lien de connexion a été envoyé à votre adresse. Touchez-le sur ce téléphone.');
-      $('#app').innerHTML = '<div class="card verre" style="max-width:420px;margin:auto"><h2>Vérifiez votre e-mail</h2><p>Touchez le lien de connexion reçu à votre adresse. Il ouvre directement l’espace responsable.</p><p><a href="#connexion">← Autres espaces</a></p></div>';
+      sessionStorage.setItem('c2m_admin_ok', auth.user.id);
+      route();
       return;
     }
     route();
