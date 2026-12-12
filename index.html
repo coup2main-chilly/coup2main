@@ -225,7 +225,7 @@ function vueConnexion(portail) {
   const titre = { client: 'Espace client', jeune: 'Espace jeune', admin: 'Espace responsable' }[portail];
   const note = portail === 'client' ? '' : portail === 'jeune'
     ? '<p class="warn">Nouveau jeune ? Créez votre compte, envoyez votre dossier, puis attendez la validation du responsable.</p>'
-    : '<p class="warn">Accès réservé au responsable. Un code de sécurité sera envoyé par e-mail.</p>';
+    : '<p class="warn">Accès réservé au responsable. Connexion avec votre adresse et votre mot de passe.</p>';
   $('#nav').innerHTML = '';
   $('#app').innerHTML = `<div class="card verre" style="max-width:460px;margin:auto"><h2>${titre}</h2>${note}
     <form data-act="connexion" data-id="${portail}">
