@@ -17,7 +17,10 @@
 body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#e8efff 0%,#ffffff 45%,#fff6d6 100%) fixed;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
 [data-theme=dark] body{background:linear-gradient(160deg,#050a1c 0%,#0e1f4d 100%) fixed}
 header{background:linear-gradient(120deg,#0e1f4d 0%,#1d3a86 60%,#2a52b8 100%);color:#fff;padding:10px 14px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5;padding-top:calc(10px + env(safe-area-inset-top,0px));box-shadow:0 6px 22px rgba(14,31,77,.28)}
-.logo-lien{text-decoration:none;margin-right:auto}
+.logo-lien{text-decoration:none;margin-right:auto;flex:none;white-space:nowrap;padding-left:4px}
+header{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+main a{color:#2a52b8;font-weight:600}
+[data-theme=dark] main a{color:#ffe27a}
 .logo-lien b{font-size:1.15rem;background:linear-gradient(90deg,#fff,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent}
 header a{color:#fff;font-weight:600;text-decoration:none;font-size:.9rem}
 main{max-width:980px;margin:auto;padding:16px}
@@ -191,11 +194,11 @@ function vueAccueil() {
   </div>`;
 }
 function vueAuth() {
-  const signup = location.hash === '#inscription';
+  const signup = location.hash.startsWith('#inscription');
   $('#nav').innerHTML = '';
   $('#app').innerHTML = `<div class="card verre" style="max-width:460px;margin:auto">
     <h2>${signup ? 'Créer mon compte client' : 'Se connecter'}</h2>
-    <form data-act="${signup ? 'signup' : 'login'}">
+    <form data-act="${signup ? 'signup' : 'login'}" data-id="${location.hash === '#inscription-jeune' ? 'jeune' : 'client'}">
       ${signup ? '<label>Prénom<input name="nom" required></label>' : ''}
       <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
       <label>Mot de passe (8 caractères minimum)<input name="pwd" type="password" minlength="8" required autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
@@ -206,6 +209,76 @@ function vueAuth() {
     <p><a href="#">← Retour à l’accueil</a></p>
     <p class="warn">Les comptes jeunes sont créés par le responsable, jamais par inscription libre.</p></div>`;
 }
+const PORTAILS = { client: 'client', jeune: 'jeune', admin: 'responsable' };
+function vueChoix() {
+  $('#nav').innerHTML = '';
+  $('#app').innerHTML = `<h2>Choisissez votre espace</h2><div class="icones">
+    <div class="card verre ico"><div class="rond">🙋</div><h3>Client</h3><p>Demandez de l’aide. Création de compte libre.</p>
+      <button data-click="aller" data-h="#client">Se connecter</button> <button class="s" data-click="aller" data-h="#inscription">Créer un compte</button></div>
+    <div class="card verre ico"><div class="rond">🌱</div><h3>Jeune</h3><p>Créez votre compte et envoyez votre dossier, ou connectez-vous.</p>
+      <button data-click="aller" data-h="#jeune">Se connecter</button></div>
+    <div style="display:none"><div class="rond">🛡️</div><h3>Responsable</h3><p>Accès protégé par double vérification.</p>
+      <button data-click="aller" data-h="#admin">Accès responsable</button></div></div>
+    <p><a href="#">← Retour à l’accueil</a></p>`;
+}
+function vueConnexion(portail) {
+  const titre = { client: 'Espace client', jeune: 'Espace jeune', admin: 'Espace responsable' }[portail];
+  const note = portail === 'client' ? '' : portail === 'jeune'
+    ? '<p class="warn">Nouveau jeune ? Créez votre compte, envoyez votre dossier, puis attendez la validation du responsable.</p>'
+    : '<p class="warn">Accès réservé au responsable. Une double vérification sera demandée.</p>';
+  $('#nav').innerHTML = '';
+  $('#app').innerHTML = `<div class="card verre" style="max-width:460px;margin:auto"><h2>${titre}</h2>${note}
+    <form data-act="connexion" data-id="${portail}">
+      <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
+      <label>Mot de passe<input name="pwd" type="password" required autocomplete="current-password"></label>
+      <button>Se connecter</button>
+    </form>
+    ${portail === 'client' ? '<p><a href="#inscription">Créer un compte client</a></p>' : portail === 'jeune' ? '<p><a href="#inscription-jeune">Créer mon compte jeune</a></p>' : ''}
+    <button class="s" data-click="reset">Mot de passe oublié</button>
+    <p><a href="#connexion">← Autres espaces</a> · <a href="#">Accueil</a></p></div>`;
+}
+async function vueMfa() {
+  $('#nav').innerHTML = '';
+  const { data: f } = await sb.auth.mfa.listFactors();
+  const verifie = f?.totp?.find(x => x.status === 'verified');
+  if (verifie) {
+    $('#app').innerHTML = `<div class="card verre" style="max-width:420px;margin:auto"><h2>Double vérification</h2>
+      <p>Entrez le code à 6 chiffres de votre application d’authentification.</p>
+      <form data-act="mfaVerifier" data-id="${verifie.id}"><label>Code<input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label><button>Valider</button></form>
+      ${B('deconnexion', {}, 'Annuler', 's')}</div>`;
+    return;
+  }
+  const nonVerifie = f?.totp?.find(x => x.status === 'unverified');
+  if (nonVerifie) await sb.auth.mfa.unenroll({ factorId: nonVerifie.id });
+  const { data: e, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'C2M responsable' });
+  if (error) return bloque(error.message);
+  $('#app').innerHTML = `<div class="card verre" style="max-width:420px;margin:auto"><h2>Activer la double vérification</h2>
+    <p>Installez une application d’authentification (Google Authenticator, Microsoft Authenticator…), puis scannez ce code :</p>
+    <div style="background:#fff;padding:10px;border-radius:12px;max-width:220px">${e.totp.qr_code}</div>
+    <p><small>Ou saisissez cette clé : <code>${esc(e.totp.secret)}</code></small></p>
+    <form data-act="mfaActiver" data-id="${e.id}"><label>Code affiché dans l’application<input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label><button>Activer et entrer</button></form>
+    ${B('deconnexion', {}, 'Annuler', 's')}</div>`;
+}
+async function vueDossier() {
+  const url = await photoUrl(prof.avatar_url);
+  return `<h2>Mon dossier</h2>
+  <div class="card verre"><p>${prof.dossier_envoye ? '<span class="ok">Dossier envoyé.</span> ' : ''}Le responsable vérifie votre dossier avant d’activer votre compte. Vos documents sont privés : seul le responsable y accède.</p>
+    ${url ? `<img class="photo" src="${url}" alt="Photo">` : ''}</div>
+  <div class="card verre"><form data-act="dossier">
+    <label>Prénom<input name="nom" value="${esc(prof.nom)}" required></label>
+    <label>Date de naissance<input type="date" name="date_naissance" value="${esc(prof.date_naissance || '')}" required></label>
+    <label>Téléphone (visible seulement par le responsable)<input name="telephone" value="${esc(prof.telephone || '')}" required></label>
+    <label>Adresse (visible seulement par le responsable)<input name="adresse" value="${esc(prof.adresse || '')}" required></label>
+    <label>Nom du parent ou représentant légal<input name="parent_nom" value="${esc(prof.parent_nom || '')}" required></label>
+    <label>Contact du parent (téléphone ou e-mail)<input name="parent_contact" value="${esc(prof.parent_contact || '')}" required></label>
+    <label>Quartier<select name="quartier">${opts(LIST(), prof.quartier || '')}</select></label>
+    <label>Présentation<textarea name="presentation" maxlength="500">${esc(prof.presentation || '')}</textarea></label>
+    <label>Photo de profil<input type="file" name="photo" accept="image/*" required></label>
+    <label>Autorisation parentale signée (photo ou PDF)<input type="file" name="autorisation" accept="image/*,application/pdf" required></label>
+    <p class="warn">Ne joignez aucune pièce d’identité. Ces informations servent uniquement à la vérification par le responsable.</p>
+    <button>Envoyer mon dossier</button></form></div>`;
+}
+
 function bloque(msg) {
   $('#nav').innerHTML = '';
   $('#app').innerHTML = `<div class="card warn">${esc(msg)}</div>`;
@@ -356,6 +429,11 @@ async function aComptes() {
   const comptes = (P || []).map(x => `<div class="card">
     <h3>${esc(x.nom || 'Sans nom')} <span class="tag">${x.role}</span></h3>
     <p>${x.actif ? 'Actif' : 'Suspendu'} · ${x.valide ? 'Validé' : 'Non validé'} · Autorisation parentale : ${x.autorisation_parentale ? 'oui' : 'non'}${x.role === 'jeune' ? ' · Quartier : ' + esc(x.quartier || '—') : ''}</p>
+    ${x.role === 'candidat' ? `<p>Tél. : ${esc(x.telephone || '—')} · Adresse : ${esc(x.adresse || '—')} · Parent : ${esc(x.parent_nom || '—')} (${esc(x.parent_contact || '—')}) · Dossier : ${x.dossier_envoye ? 'envoyé' : 'incomplet'}</p>
+    ${B('voirDoc', { b: 'avatars', p: `${x.id}/photo.jpg` }, 'Voir la photo', 's')}
+    ${x.autorisation_path ? B('voirDoc', { b: 'dossiers', p: x.autorisation_path }, 'Voir l’autorisation parentale', 's') : '<p class="warn">Autorisation parentale non reçue.</p>'}
+    ${B('accepter', { id: x.id }, 'Accepter comme jeune')}
+    <p class="warn">Cochez l’autorisation parentale seulement après l’avoir vérifiée.</p>` : ''}
     ${B('maj', { id: x.id, f: 'actif', v: String(!x.actif) }, x.actif ? 'Suspendre' : 'Réactiver', 's')}
     ${B('maj', { id: x.id, f: 'valide', v: String(!x.valide) }, x.valide ? 'Retirer la validation' : 'Valider le compte', 's')}
     ${B('maj', { id: x.id, f: 'autorisation_parentale', v: String(!x.autorisation_parentale) }, x.autorisation_parentale ? 'Retirer l’autorisation' : 'Autorisation parentale reçue', 's')}
@@ -398,8 +476,42 @@ const ACTIONS = {
     chk(await sb.auth.signInWithPassword({ email: fd.email, password: fd.pwd }));
     route();
   },
-  async signup(_, fd) {
-    chk(await sb.auth.signUp({ email: fd.email, password: fd.pwd, options: { data: { nom: fd.nom } } }));
+  async dossier(_, fd) {
+    const upd = { nom: fd.nom, date_naissance: fd.date_naissance, telephone: fd.telephone, adresse: fd.adresse, parent_nom: fd.parent_nom, parent_contact: fd.parent_contact, quartier: fd.quartier, presentation: fd.presentation, dossier_envoye: true };
+    if (fd.photo?.size) {
+      chk(await sb.storage.from('avatars').upload(`${me.id}/photo.jpg`, fd.photo, { upsert: true, contentType: fd.photo.type }));
+      upd.avatar_url = `${me.id}/photo.jpg`;
+    }
+    if (fd.autorisation?.size) {
+      const chemin = `${me.id}/autorisation-${Date.now()}`;
+      chk(await sb.storage.from('dossiers').upload(chemin, fd.autorisation, { upsert: true, contentType: fd.autorisation.type }));
+      upd.autorisation_path = chemin;
+    }
+    chk(await sb.from('profiles').update(upd).eq('id', me.id));
+    toast('Dossier envoyé. Le responsable va le vérifier.');
+    route();
+  },
+  async connexion(portail, fd) {
+    const { data: auth, error } = await sb.auth.signInWithPassword({ email: fd.email, password: fd.pwd });
+    if (error) throw error;
+    const { data: p } = await sb.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
+    if (!p || p.role !== portail) {
+      await sb.auth.signOut();
+      throw new Error('Ce compte n’est pas un compte ' + PORTAILS[portail] + '. Utilisez le bon espace.');
+    }
+    route();
+  },
+  async mfaVerifier(factorId, fd) {
+    chk(await sb.auth.mfa.challengeAndVerify({ factorId, code: fd.code }));
+    route();
+  },
+  async mfaActiver(factorId, fd) {
+    chk(await sb.auth.mfa.challengeAndVerify({ factorId, code: fd.code }));
+    toast('Double vérification activée.');
+    route();
+  },
+  async signup(type, fd) {
+    chk(await sb.auth.signUp({ email: fd.email, password: fd.pwd, options: { data: { nom: fd.nom, type: type === 'jeune' ? 'jeune' : 'client' } } }));
     toast('Vérifiez votre e-mail pour confirmer le compte.');
   },
   async demande(_, fd) {
@@ -502,6 +614,16 @@ const CLICKS = {
     chk(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] }));
     toast('Si l’adresse existe, un e-mail de réinitialisation a été envoyé.');
   },
+  async accepter(ds) {
+    chk(await sb.from('profiles').update({ role: 'jeune', valide: true }).eq('id', ds.id));
+    await log('dossier accepté, compte jeune activé', ds.id);
+    route();
+  },
+  async voirDoc(ds) {
+    const { data, error } = await sb.storage.from(ds.b).createSignedUrl(ds.p, 300);
+    if (error) throw error;
+    window.open(data.signedUrl, '_blank');
+  },
   aller(ds) {
     if (ds.h) location.hash = ds.h;
     else document.getElementById(ds.v)?.scrollIntoView({ behavior: 'smooth' });
@@ -521,7 +643,10 @@ async function route() {
   await chargerQuartiers();
 
   if (!me) {
-    if (location.hash === '#connexion' || location.hash === '#inscription') return vueAuth();
+    const h = location.hash;
+    if (h === '#inscription' || h === '#inscription-jeune') return vueAuth();
+    if (h === '#connexion') return vueChoix();
+    if (['#client', '#jeune', '#admin'].includes(h)) return vueConnexion(h.slice(1));
     vueAccueil();
     initCarte();
     return;
@@ -530,7 +655,12 @@ async function route() {
   const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
   prof = data;
   if (!prof) return bloque('Profil introuvable. Demandez au responsable de vérifier votre compte.');
+  if (prof.role === 'admin') {
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel !== 'aal2') return vueMfa();
+  }
   if (!prof.actif) return bloque('Votre accès est suspendu. Contactez le responsable.');
+  if (prof.role === 'candidat') { $('#nav').innerHTML = ''; $('#app').innerHTML = await vueDossier(); return; }
   if (prof.role === 'jeune' && !(prof.valide && prof.autorisation_parentale)) return bloque('Votre compte attend la validation du responsable et l’autorisation parentale.');
 
   const vues = VUE[prof.role];
