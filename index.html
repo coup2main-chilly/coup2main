@@ -254,7 +254,7 @@ async function vueMfa() {
   if (error) return bloque(error.message);
   $('#app').innerHTML = `<div class="card verre" style="max-width:420px;margin:auto"><h2>Activer la double vérification</h2>
     <p>Installez une application d’authentification (Google Authenticator, Microsoft Authenticator…), puis scannez ce code :</p>
-    <div style="background:#fff;padding:10px;border-radius:12px;max-width:220px">${e.totp.qr_code}</div>
+    <div style="background:#fff;padding:10px;border-radius:12px;max-width:220px"><img src="${e.totp.qr_code}" alt="QR code à scanner" style="width:200px;height:200px;display:block"></div>
     <p><small>Ou saisissez cette clé : <code>${esc(e.totp.secret)}</code></small></p>
     <form data-act="mfaActiver" data-id="${e.id}"><label>Code affiché dans l’application<input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label><button>Activer et entrer</button></form>
     ${B('deconnexion', {}, 'Annuler', 's')}</div>`;
