@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coup2Main</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coup2Main">
+<meta name="theme-color" content="#0e1f4d">
+<meta name="claude:search" content="Prototype de plateforme locale d’entraide à Chilly-Mazarin. Les habitants demandent un petit service, des jeunes encadrés aident, un adulte responsable valide tout. Espaces client, jeunes et administrateur, messagerie et appel simulés.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f1f4fb;--ink:#0e1f4d;--line:#d5dced;--navy:#0e1f4d;--y:#ffc928;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#09112a;--soft:#121c3d;--ink:#eef2ff;--line:#2b396a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#09112a;--soft:#121c3d;--ink:#eef2ff;--line:#2b396a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:.2em 0 .5em}h1{font-size:clamp(2.2rem,7vw,4rem)}
+a{color:inherit}.w{max-width:1060px;margin:auto;padding:0 18px}
+header{background:var(--navy);color:#fff}header .w{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-block:12px}
+.logo{font-size:1.4rem;font-weight:800;margin:0 auto 0 0;text-decoration:none}.logo b{background:var(--y);color:var(--navy);border-radius:8px;padding:0 6px;margin:0 2px}
+nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{text-decoration:none;font-weight:600;font-size:.92rem}
+.hero{background:var(--navy);color:#fff;padding:28px 0 44px}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+.c{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+section{padding-block:28px}.soft{background:var(--soft);border-radius:14px;padding:16px}
+button,.b{font:600 1rem Figtree,system-ui,sans-serif;background:var(--y);color:#0e1f4d;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 4px 4px 0}
+button.s{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:.9rem;padding:6px 11px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);margin:2px 0 10px}
+:focus-visible{outline:3px solid var(--y)}label{font-weight:600;font-size:.9rem}
+.ico{font-size:2.6rem;background:var(--y);border-radius:12px;text-align:center;padding:14px}
+.tag{background:var(--y);color:#0e1f4d;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:600}
+.msg{background:var(--soft);border-radius:10px;padding:6px 10px;margin:5px 0}
+footer{background:var(--navy);color:#fff;margin-top:30px;padding:22px 0;font-size:.92rem}footer a{margin-right:14px;display:inline-block}
+#toast{position:fixed;left:16px;right:16px;bottom:0;margin-bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;background:var(--y);color:#0e1f4d;padding:12px;border-radius:10px;font-weight:600}
+</style></head><body>
+<header><div class="w"><a class="logo" href="#accueil">Coup<b>2</b>Main</a><nav><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#proximite">Proximité</a><a href="#client">Espace client</a><a href="#jeunes">Espace Jeunes</a><a href="#admin">Admin</a></nav></div></header>
+<main id="app"></main>
+<footer><div class="w"><p><b>Ensemble, on s’entraide !</b></p><a href="#apropos">Qui sommes-nous ?</a><a href="#services">Nos services</a><a href="#contact">Contact</a><a href="#securite">Sécurité</a><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions d’utilisation</a><p>Prototype de démonstration : aucune donnée réelle, aucun paiement.</p></div></footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const SERV=[['🛒','Courses et petites livraisons','Quelques courses légères près de chez vous.','Sans alcool, tabac, médicaments ni charges lourdes.'],['🌱','Jardinage léger','Arrosage, ramassage de feuilles, désherbage.','Sans outils motorisés, échelle ni produits chimiques.'],['📦','Petits rangements','Trier et ranger des objets légers.','Sans port de meubles.'],['🏠','Tâches du quotidien','Plier le linge, mettre la table, aider avec un téléphone.','Aucun soin, aucune garde d’enfant, aucun accès à des comptes bancaires.'],['🤝','Services de proximité','Distribuer un mot, tenir compagnie autour d’un jeu.','Toujours avec l’accord du responsable.'],['📱','Aide numérique','Montrer comment utiliser un téléphone ou une tablette.','Sans mots de passe ni comptes bancaires.'],['✏️','Autre demande','Vous ne trouvez pas votre besoin ? Décrivez-le.','Le responsable vérifie qu’il est adapté à un jeune avant de l’accepter.']];
+const SLOTS=['Mercredi après-midi','Samedi matin','Samedi après-midi','Dimanche après-midi','Vacances scolaires'];
+const ZONES={Centre:[48.7047,2.3167],Nord:[48.7115,2.3167],Sud:[48.6975,2.3167],Est:[48.7047,2.328],Ouest:[48.7047,2.305]};
+let pos=null;
+const km=(a,b)=>Math.hypot((a[0]-b[0])*111,(a[1]-b[1])*73.4);
+const gap=(a,b)=>ZONES[a]&&ZONES[b]?km(ZONES[a],ZONES[b]):99;
+const gapTxt=g=>g>=99?'quartier non renseigné':g<.1?'même quartier':'environ '+g.toFixed(1)+' km';
+const pz=u=>u.consent&&u.par&&u.live&&Date.now()-u.live.t<144e5?u.live.z:u.z;
+const near=q=>D.u.filter(u=>u.r==='jeune'&&u.ok&&u.par&&u.dv&&u.d.includes(q.h)).sort((a,b)=>gap(q.z,pz(a))-gap(q.z,pz(b)));
+const dist=z=>pos&&ZONES[z]?` <span class="tag">📍 environ ${km(pos,ZONES[z]).toFixed(1)} km</span>`:'';
+let D={u:[{e:'admin@coup2main.demo',n:'Responsable',r:'admin',ok:1},{e:'lina@coup2main.demo',n:'Lina',r:'jeune',ok:1,par:1,d:[SLOTS[0]],dv:1,seen:0,z:'Est'},{e:'adam@coup2main.demo',n:'Adam',r:'jeune',ok:1,par:1,d:[SLOTS[0]],dv:1,seen:0,z:'Centre'},{e:'marie@exemple.fr',n:'Marie',r:'client',ok:1}],q:[{id:1,c:'marie@exemple.fr',s:SERV[1][1],t:'Arroser les plantes du balcon.',day:'2026-12-16',h:SLOTS[0],z:'Centre',st:'en attente',j:'',m:[]}],ann:['Bienvenue dans l’équipe !'],al:[],log:[],hero:'Des personnes près de chez vous sont prêtes à vous aider.',me:null,pre:''};
+try{D=JSON.parse(localStorage.c2m)||D}catch(e){}
+const save=()=>{try{localStorage.c2m=JSON.stringify(D)}catch(e){}};
+const x=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const user=e=>D.u.find(u=>u.e===e);
+const log=t=>D.log.unshift(new Date().toLocaleString('fr-FR')+' : '+t);
+const toast=t=>{const o=document.getElementById('toast');o.textContent=t;o.hidden=false;clearTimeout(o.t);o.t=setTimeout(()=>o.hidden=true,3500)};
+const btn=(a,l,i='',s='s')=>`<button type="button" class="${s}" data-a="${a}" data-i="${x(i)}">${l}</button>`;
+const sel=(n,a)=>`<select name="${n}">${a.map(v=>`<option${v===D.pre?' selected':''}>${x(v)}</option>`).join('')}</select>`;
+const inp=(n,l,t='text')=>`<label>${l}<input name="${n}" type="${t}" required></label>`;
+const form=(f,body,l,i='')=>`<form data-f="${f}" data-i="${x(i)}">${body}<button>${l}</button></form>`;
+const card=(t,b)=>`<div class="c"><h3>${t}</h3>${b}</div>`;
+const list=a=>a.join('')||'<p>Rien pour le moment.</p>';
+const chat=q=>list(q.m.map(m=>`<div class="msg"><b>${x(m.n)}</b> : ${x(m.t)}</div>`))+form('msg','<input name="t" required aria-label="Message" placeholder="Votre message (supervisé)">','Envoyer',q.id);
+const head=(q)=>`<p><span class="tag">${q.st}</span> ${x(q.day)}, ${x(q.h)}, quartier ${x(q.z)}${dist(q.z)}</p><p>${x(q.t)}</p>`;
+const login=(r,extra='')=>`<section class="w g">${card('Se connecter',form('login',inp('e','Adresse e-mail','email')+inp('p','Mot de passe','password'),'Se connecter',r)+btn('recover','Mot de passe oublié ?',r)+`<p class="soft">Démo : ${r==='admin'?'admin@coup2main.demo':r==='jeune'?'lina@coup2main.demo':'marie@exemple.fr'}, mot de passe demo1234</p>`)}${extra}</section>`;
+const P={
+proximite:()=>{const pt=c=>[180+(c[1]-2.3167)*9000,130-(c[0]-48.7047)*13000],me=pos&&pt(pos),far=pos&&km(pos,ZONES.Centre)>5;return`<section class="w"><h1>Près de chez moi</h1><p>Votre position reste sur votre appareil : elle n’est ni enregistrée ni partagée.</p>${btn('geo','📍 Utiliser mon GPS','','')}<p>Ou choisissez un quartier : ${Object.keys(ZONES).map(z=>btn('zone',z,z)).join('')}</p><div class="g"><div class="c"><svg viewBox="0 0 360 260" style="width:100%" role="img" aria-label="Plan schématique des quartiers">${Object.entries(ZONES).map(([z,c])=>{const[a,b]=pt(c);return`<circle cx="${a}" cy="${b}" r="40" fill="#ffc928" opacity=".35"/><text x="${a}" y="${b+5}" text-anchor="middle" fill="currentColor">${z}</text>`}).join('')}${me&&!far?`<circle cx="${me[0]}" cy="${me[1]-18}" r="8" fill="#e5484d" stroke="#fff" stroke-width="2"/>`:''}</svg><small>Plan schématique, zones approximatives. Point rouge : vous.</small></div>${card('Quartiers les plus proches',pos?(far?'<p>Vous semblez être hors de Chilly-Mazarin.</p>':'')+Object.keys(ZONES).sort((a,b)=>km(pos,ZONES[a])-km(pos,ZONES[b])).map(z=>`<p>${z}${dist(z)}</p>`).join(''):'<p>Activez le GPS ou choisissez un quartier.</p>')}</div></section>`},
+accueil:()=>`<div class="hero"><div class="w g"><div><h1>Besoin d’un coup de main ?</h1><p>${x(D.hero)}</p><a class="b" href="#client">Demander de l’aide</a> <a class="b" href="#services">Découvrir nos services</a></div><div class="c">${form('quick',`<label>Quel service ?${sel('s',SERV.map(s=>s[1]))}</label><label>Quand ?${sel('h',SLOTS)}</label>`,'Préparer ma demande')}</div></div></div><section class="w"><h2>Comment ça marche</h2><ol class="g">${[['Vous demandez','Décrivez votre besoin et choisissez un créneau.'],['Un adulte vérifie','Le responsable valide la demande et l’autorisation parentale.'],['On s’entraide','Un jeune encadré intervient, sous supervision.']].map(a=>`<li class="c"><h3>${a[0]}</h3>${a[1]}</li>`).join('')}</ol><h2>Nos valeurs</h2><div class="g">${card('📍 Proximité','Des voisins, à Chilly-Mazarin.')}${card('🤝 Solidarité','Chacun peut aider ou être aidé.')}${card('🛡️ Confiance','Rien ne se fait sans un adulte.')}</div></section>`,
+services:()=>`<section class="w"><h1>Nos services</h1><div class="g">${SERV.map(s=>`<div class="c"><div class="ico" aria-hidden="true">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p><details><summary>En savoir plus</summary><p>${s[3]}</p></details>${btn('pick','Demander ce service',s[1])}</div>`).join('')}</div></section>`,
+client:m=>!m||m.r!=='client'?login('client',card('Créer un compte',form('signup',inp('n','Prénom')+inp('e','Adresse e-mail','email')+inp('ad','Mon adresse (vue par le responsable seulement)'),'Créer mon compte')+'<p>En démo, le mot de passe est demo1234.</p>')):`<section class="w"><h1>Bonjour ${x(m.n)}</h1>${btn('out','Se déconnecter')}<div class="g">${card('Nouvelle demande',form('req',`<label>Type de service${sel('s',SERV.map(s=>s[1]))}</label><label>Description<textarea name="t" required></textarea></label>${inp('day','Jour souhaité','date')}<label>Créneau${sel('h',SLOTS)}</label><label>Quartier (pas d’adresse)${sel('z',Object.keys(ZONES))}</label>`,'Envoyer ma demande'))}<div>${list(D.q.filter(q=>q.c===m.e).map(q=>card(x(q.s),head(q)+(q.st==='en attente'?`<p class="soft">${near(q)[0]?'Jeune le plus proche trouvé ('+gapTxt(gap(q.z,pz(near(q)[0])))+'). En attente de validation par un adulte.':'Aucun jeune disponible sur ce créneau pour le moment.'}</p>`:'')+chat(q))))}${card('Contacter l’équipe',form('contact','<textarea name="t" required aria-label="Message à l’équipe"></textarea>','Envoyer à l’équipe'))}</div></div></section>`,
+jeunes:m=>{if(!m||m.r!=='jeune')return login('jeune','<div class="soft">Espace réservé aux jeunes autorisés. Les comptes sont créés uniquement par le responsable.</div>');if(!m.ad)return`<section class="w">${card('Avant de commencer',form('adr',inp('ad','Mon adresse (vue par le responsable seulement)')+'<label><input type="checkbox" name="ok" style="width:auto"> J’accepte d’être localisé quand je me déclare disponible (facultatif)</label><p>Seul mon quartier est enregistré. L’accord d’un parent est aussi nécessaire.</p>','Continuer'))}</section>`;const mine=D.q.filter(q=>q.j===m.e),n=mine.reduce((a,q)=>a+q.m.filter(k=>k.e!==m.e).length,0),nw=n-m.seen;m.seen=n;save();return`<section class="w"><h1>Salut ${x(m.n)}</h1>${nw>0?`<p><span class="tag">🔔 ${nw} nouveau(x) message(s)</span></p>`:''}${btn('out','Se déconnecter')}${btn('help','Demander l’aide d’un responsable','','')}<div class="soft">${!m.consent?'<p>Localisation désactivée.</p>'+btn('consent','J’accepte la localisation'):!m.par?'<p>Localisation bloquée : accord parental manquant.</p>':(m.live&&Date.now()-m.live.t<144e5?`<p>Disponible maintenant, quartier ${x(m.live.z)}.</p>`+btn('stop','Je ne suis plus disponible'):btn('live','Je suis disponible : me localiser','',''))+btn('noconsent','Retirer mon accord')}</div><div class="g">${card('Mon profil',`<p>${x(m.e)}<br>Autorisation parentale : ${m.par?'reçue':'manquante'}</p>`+form('dispo',`<label>Mon quartier<select name="z">${Object.keys(ZONES).map(z=>`<option${z===m.z?' selected':''}>${z}</option>`).join('')}</select></label>`+SLOTS.map((s,i)=>`<label style="display:block"><input type="checkbox" name="d${i}" style="width:auto" ${m.d.includes(s)?'checked':''}> ${s}</label>`).join(''),'Enregistrer mes disponibilités')+`<p>${m.dv?'Validées':'En attente de validation'}</p>`)}${card('Annonces',list(D.ann.map(a=>`<div class="msg">${x(a)}</div>`)))}</div><h2>Mes missions et historique</h2><div class="g">${list(mine.map(q=>card(x(q.s),head(q)+`<p>Client : ${x(user(q.c)?.n)}</p>`+(q.st==='validée'?(q.call===2?'<div class="soft">📞 Appel simulé via le numéro central. Aucun numéro personnel affiché.</div>':q.call===1?'<p>Appel en attente d’autorisation.</p>':btn('call','Appeler le client',q.id))+chat(q):'')))) }</div></section>`},
+admin:m=>!m||m.r!=='admin'?login('admin'):`<section class="w"><h1>Administration</h1>${btn('out','Se déconnecter')}${btn('reset','Réinitialiser la démo')}<h2>Demandes et conversations</h2><div class="g">${list(D.q.map(q=>{const ys=near(q);return card(x(q.s),head(q)+`<p>Client : ${x(user(q.c)?.n)}. Jeune : ${x(user(q.j)?.n||'aucun')}</p>`+(q.st==='en attente'?(ys.length?form('assign',`<label>Jeune le plus proche proposé en premier<select name="j">${ys.map(u=>`<option value="${x(u.e)}">${x(u.n)} (${gapTxt(gap(q.z,pz(u)))})</option>`).join('')}</select></label>`,'Valider la mission',q.id):'<p>Aucun jeune autorisé et disponible sur ce créneau.</p>')+btn('st','Refuser','refusée|'+q.id):q.st==='validée'?btn('st','Terminée','terminée|'+q.id)+btn('st','Annuler','annulée|'+q.id):'')+(q.call===1?btn('okcall','Autoriser l’appel',q.id,''):'')+`<details><summary>Messages (${q.m.length})</summary>${chat(q)}</details>`)}))}</div><h2>Jeunes et clients</h2><div class="g">${card('Autoriser un jeune',form('young',inp('n','Prénom')+inp('e','Adresse e-mail autorisée','email'),'Créer le compte'))}${D.u.filter(u=>u.r!=='admin').map(u=>card(x(u.n),`<p>${x(u.e)}<br>Adresse : ${x(u.ad||'non renseignée')}<br>${u.r==='jeune'&&pz(u)?'Quartier actuel : '+x(pz(u))+'<br>':''}${u.r}, ${u.ok?'actif':'suspendu'}${u.r==='jeune'?`<br>Disponibilités : ${x(u.d.join(', ')||'aucune')} (${u.dv?'validées':'à valider'})`:''}</p>`+btn('tog',u.ok?'Suspendre':'Réactiver',u.e)+(u.r==='jeune'?btn('par',u.par?'Retirer l’accord parental':'Accord parental reçu',u.e)+btn('dv','Valider les disponibilités',u.e):'')+btn('del','Supprimer',u.e))).join('')}</div><h2>Suivi et publication</h2><div class="g">${card('Alertes et contacts',list(D.al.map(a=>`<div class="msg">${x(a)}</div>`)))}${card('Publier',form('ann','<input name="t" required aria-label="Annonce">','Publier l’annonce')+list(D.ann.map((a,i)=>`<div class="msg">${x(a)} ${btn('unann','Retirer',i)}</div>`))+form('hero','<input name="t" required aria-label="Texte d’accueil" placeholder="Nouveau texte d’accueil">','Modifier l’accueil'))}${card('Historique des actions',list(D.log.slice(0,30).map(a=>`<div class="msg">${x(a)}</div>`)))}</div></section>`};
+const T={apropos:['Qui sommes-nous ?','Un projet local d’entraide qui démarre à Chilly-Mazarin, encadré par un adulte responsable.'],contact:['Contact','Connectez-vous à l’espace client pour écrire à l’équipe. Coordonnées officielles à compléter.'],securite:['Sécurité','Aucune intervention sans validation d’un adulte et autorisation parentale. Pas de contact privé non supervisé, pas de numéro ni d’adresse publics, aucune tâche dangereuse. En cas d’urgence : 112.'],confidentialite:['Confidentialité','Cette démo garde les données dans votre navigateur uniquement. N’y saisissez rien de réel. La politique définitive (RGPD) reste à rédiger.'],conditions:['Conditions d’utilisation','Prototype non ouvert au public. Aucun paiement. Conditions à valider juridiquement avant tout lancement.']};
+function render(){const h=location.hash.slice(1)||'accueil';let m=user(D.me);if(m&&!m.ok)m=null,D.me=null;document.getElementById('app').innerHTML=P[h]?P[h](m):T[h]?`<section class="w"><h1>${T[h][0]}</h1><p>${T[h][1]}</p></section>`:P.accueil()}
+const go=h=>{location.hash===('#'+h)?render():location.hash=h};
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,q=D.q.find(q=>q.id==i),u=user(i),m=user(D.me);
+if(a==='pick'){D.pre=i;save();return go('client')}
+if(a==='out')D.me=null;
+if(a==='zone')pos=ZONES[i];
+if(a==='consent')m.consent=1;
+if(a==='noconsent')m.consent=0,m.live=null;
+if(a==='stop')m.live=null;
+if(a==='live'){const no=()=>toast('GPS indisponible ou refusé. Votre quartier habituel sera utilisé.');if(!navigator.geolocation)return no();return navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(km(c,ZONES.Centre)>5)return toast('Vous êtes hors de la zone du projet.');m.live={z:Object.keys(ZONES).sort((a,b)=>km(c,ZONES[a])-km(c,ZONES[b]))[0],t:Date.now()};save();render()},no,{timeout:8000})}
+if(a==='geo'){const no=()=>toast('GPS indisponible ou refusé ici. Choisissez un quartier.');if(!navigator.geolocation)return no();return navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];render()},no,{timeout:8000})}
+if(a==='recover'){D.al.unshift('Demande de récupération ('+i+') : vérifier l’identité');toast('Démo : le responsable est prévenu et vérifiera votre identité.')}
+if(a==='help'){D.al.unshift(m.n+' demande l’aide d’un responsable');toast('Responsable prévenu. En cas d’urgence, appelez le 112.')}
+if(a==='call'){q.call=1;D.al.unshift('Demande d’appel : '+q.s)}
+if(a==='okcall'){q.call=2;log('Appel autorisé #'+i)}
+if(a==='st'){const[s,id]=i.split('|');D.q.find(q=>q.id==id).st=s;log('Demande #'+id+' '+s)}
+if(a==='tog'){u.ok=u.ok?0:1;log((u.ok?'Réactivation ':'Suspension ')+i)}
+if(a==='par'){u.par=u.par?0:1;log('Accord parental modifié '+i)}
+if(a==='dv'){u.dv=1;log('Disponibilités validées '+i)}
+if(a==='del'){if(b.textContent!=='Confirmer ?'){b.textContent='Confirmer ?';return}D.u=D.u.filter(v=>v!==u);D.q.forEach(q=>{if(q.j===i)q.j='',q.st='en attente'});log('Compte supprimé '+i)}
+if(a==='unann')D.ann.splice(i,1);
+if(a==='reset'){try{delete localStorage.c2m}catch(e){}return location.reload()}
+save();render()});
+addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,k=f.dataset.f,i=f.dataset.i,v=Object.fromEntries(new FormData(f)),m=user(D.me),q=D.q.find(q=>q.id==i),e=(v.e||'').trim().toLowerCase();
+if(k==='quick'){D.pre=v.s;save();toast('Connectez-vous pour terminer votre demande.');return go('client')}
+if(k==='login'){const u=user(e);if(!u||u.r!==i||!u.ok||v.p!=='demo1234')return toast('Accès refusé. Vérifiez l’e-mail et le mot de passe, ou contactez le responsable.');D.me=e}
+if(k==='signup'||k==='young'){if(user(e))return toast('Cette adresse est déjà enregistrée.');const r=k==='young'?'jeune':'client';D.u.push({e,n:v.n,ad:v.ad,r,ok:1,par:0,d:[],dv:0,seen:0});if(r==='client')D.me=e;else log('Compte jeune créé '+e)}
+if(k==='req'){D.q.push({id:Date.now(),c:m.e,s:v.s,t:v.t,day:v.day,h:v.h,z:v.z,st:'en attente',j:'',m:[]});D.pre='';toast('Demande envoyée. Un adulte va la vérifier.')}
+if(k==='msg'){if(/(\d[\s.\-]?){9,}|\S+@\S+/.test(v.t))return toast('Les numéros et e-mails ne peuvent pas être partagés.');q.m.push({e:m.e,n:m.n,t:v.t})}
+if(k==='adr'){m.ad=v.ad;m.consent=v.ok?1:0}
+if(k==='contact'){D.al.unshift(m.n+' : '+v.t);toast('Message envoyé à l’équipe.')}
+if(k==='dispo'){m.d=SLOTS.filter((s,i)=>v['d'+i]);m.z=v.z;m.dv=0;toast('Disponibilités envoyées pour validation.')}
+if(k==='assign'){q.j=v.j;q.st='validée';log('Mission #'+i+' attribuée à '+v.j)}
+if(k==='ann')D.ann.unshift(v.t);
+if(k==='hero'){D.hero=v.t;log('Accueil modifié')}
+save();render()});
+render();
+</script></body></html>
