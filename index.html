@@ -497,7 +497,9 @@ const ACTIONS = {
     const { data: p } = await sb.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
     if (!p || p.role !== portail) {
       await sb.auth.signOut();
-      throw new Error('Ce compte n’est pas un compte ' + PORTAILS[portail] + '. Utilisez le bon espace.');
+      throw new Error(p
+        ? 'Ce compte n’est pas un compte ' + PORTAILS[portail] + '. Utilisez le bon espace.'
+        : 'Profil introuvable : le compte existe mais son profil n’a pas été créé. Exécutez la correction SQL du responsable.');
     }
     route();
   },
