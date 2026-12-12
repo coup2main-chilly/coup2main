@@ -197,7 +197,7 @@ function vueAuth() {
   const signup = location.hash.startsWith('#inscription');
   $('#nav').innerHTML = '';
   $('#app').innerHTML = `<div class="card verre" style="max-width:460px;margin:auto">
-    <h2>${signup ? 'Créer mon compte client' : 'Se connecter'}</h2>
+    <h2>${signup ? (location.hash === '#inscription-jeune' ? 'Créer mon compte jeune' : 'Créer mon compte client') : 'Se connecter'}</h2>
     <form data-act="${signup ? 'signup' : 'login'}" data-id="${location.hash === '#inscription-jeune' ? 'jeune' : 'client'}">
       ${signup ? '<label>Prénom<input name="nom" required></label>' : ''}
       <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
@@ -207,7 +207,9 @@ function vueAuth() {
     <p><a href="${signup ? '#connexion' : '#inscription'}">${signup ? 'J’ai déjà un compte' : 'Créer un compte client'}</a></p>
     <button class="s" data-click="reset">Mot de passe oublié</button>
     <p><a href="#">← Retour à l’accueil</a></p>
-    <p class="warn">Les comptes jeunes sont créés par le responsable, jamais par inscription libre.</p></div>`;
+    <p class="warn">${location.hash === '#inscription-jeune'
+      ? 'Après votre inscription, envoyez votre dossier. Le responsable le vérifie avant d’activer votre compte.'
+      : 'Inscription libre : confirmez simplement votre adresse e-mail, puis connectez-vous.'}</p></div>`;
 }
 const PORTAILS = { client: 'client', jeune: 'jeune', admin: 'responsable' };
 function vueChoix() {
