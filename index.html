@@ -225,7 +225,7 @@ function vueConnexion(portail) {
   const titre = { client: 'Espace client', jeune: 'Espace jeune', admin: 'Espace responsable' }[portail];
   const note = portail === 'client' ? '' : portail === 'jeune'
     ? '<p class="warn">Nouveau jeune ? Créez votre compte, envoyez votre dossier, puis attendez la validation du responsable.</p>'
-    : '<p class="warn">Accès réservé au responsable. Une double vérification sera demandée.</p>';
+    : '<p class="warn">Accès réservé au responsable. Un code de sécurité sera envoyé par e-mail.</p>';
   $('#nav').innerHTML = '';
   $('#app').innerHTML = `<div class="card verre" style="max-width:460px;margin:auto"><h2>${titre}</h2>${note}
     <form data-act="connexion" data-id="${portail}">
@@ -277,6 +277,17 @@ async function vueDossier() {
     <label>Autorisation parentale signée (photo ou PDF)<input type="file" name="autorisation" accept="image/*,application/pdf" required></label>
     <p class="warn">Ne joignez aucune pièce d’identité. Ces informations servent uniquement à la vérification par le responsable.</p>
     <button>Envoyer mon dossier</button></form></div>`;
+}
+
+function vueCode(email) {
+  $('#nav').innerHTML = '';
+  $('#app').innerHTML = `<div class="card verre" style="max-width:420px;margin:auto"><h2>Code de sécurité</h2>
+    <p>Un code à 6 chiffres vient d’être envoyé à <b>${esc(email)}</b>. Il expire après quelques minutes.</p>
+    <form data-act="codeVerifier" data-id="${esc(email)}">
+      <label>Code reçu par e-mail<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+      <button>Valider et entrer</button></form>
+    <button class="s" data-click="renvoyerCode" data-email="${esc(email)}">Renvoyer le code</button>
+    <p><a href="#connexion">← Autres espaces</a></p></div>`;
 }
 
 function bloque(msg) {
@@ -501,15 +512,18 @@ const ACTIONS = {
         ? 'Ce compte n’est pas un compte ' + PORTAILS[portail] + '. Utilisez le bon espace.'
         : 'Profil introuvable : le compte existe mais son profil n’a pas été créé. Exécutez la correction SQL du responsable.');
     }
+    if (portail === 'admin') {
+      await sb.auth.signOut();
+      chk(await sb.auth.signInWithOtp({ email: fd.email, options: { shouldCreateUser: false } }));
+      vueCode(fd.email);
+      return;
+    }
     route();
   },
-  async mfaVerifier(factorId, fd) {
-    chk(await sb.auth.mfa.challengeAndVerify({ factorId, code: fd.code }));
-    route();
-  },
-  async mfaActiver(factorId, fd) {
-    chk(await sb.auth.mfa.challengeAndVerify({ factorId, code: fd.code }));
-    toast('Double vérification activée.');
+  async codeVerifier(email, fd) {
+    const { data, error } = await sb.auth.verifyOtp({ email, token: fd.code, type: 'email' });
+    if (error) throw error;
+    sessionStorage.setItem('c2m_admin_ok', data.user.id);
     route();
   },
   async signup(type, fd) {
@@ -626,6 +640,10 @@ const CLICKS = {
     if (error) throw error;
     window.open(data.signedUrl, '_blank');
   },
+  async renvoyerCode(ds) {
+    chk(await sb.auth.signInWithOtp({ email: ds.email, options: { shouldCreateUser: false } }));
+    toast('Un nouveau code a été envoyé.');
+  },
   aller(ds) {
     if (ds.h) location.hash = ds.h;
     else document.getElementById(ds.v)?.scrollIntoView({ behavior: 'smooth' });
@@ -657,9 +675,9 @@ async function route() {
   const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
   prof = data;
   if (!prof) return bloque('Profil introuvable. Demandez au responsable de vérifier votre compte.');
-  if (prof.role === 'admin') {
-    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal?.currentLevel !== 'aal2') return vueMfa();
+  if (prof.role === 'admin' && sessionStorage.getItem('c2m_admin_ok') !== me.id) {
+    await sb.auth.signOut();
+    return vueConnexion('admin');
   }
   if (!prof.actif) return bloque('Votre accès est suspendu. Contactez le responsable.');
   if (prof.role === 'candidat') { $('#nav').innerHTML = ''; $('#app').innerHTML = await vueDossier(); return; }
